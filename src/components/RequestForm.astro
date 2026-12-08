@@ -1,6 +1,7 @@
 ---
 // Formulario de solicitud reutilizable (demo general y solicitud de un curso).
-// Envía a /api/solicitud/ (solicitudes/enviar.mjs) en Vercel y en `npm run dev`; en una
+// Envía a /api/solicitud/ (solicitudes/enviar.mjs) en Vercel y en `npm run dev`, o al PHP de
+// solicitudes/php/ con SOLICITUDES_PHP=1 (Raiola); en una
 // compilación estática (GitHub Pages) no hay servidor y se queda en modo maqueta.
 import { site } from '../data/site';
 
@@ -27,7 +28,8 @@ interface Props {
 
 const { curso, convocatorias = [], aDemanda = true, submitLabel = 'Enviar solicitud', variant = 'default' } = Astro.props;
 const uid = curso ? `f-${curso.id}` : 'f-demo';
-const conEnvio = !!process.env.VERCEL || process.env.ADMIN_SERVIDOR === '1' || import.meta.env.DEV;
+const conEnvio =
+  !!process.env.VERCEL || process.env.ADMIN_SERVIDOR === '1' || process.env.SOLICITUDES_PHP === '1' || import.meta.env.DEV;
 const endpoint = conEnvio ? `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}api/solicitud/` : undefined;
 ---
 

@@ -1,0 +1,4 @@
+# Solo index.php es público: config.php y empresa.json no se sirven
+<FilesMatch "^(config\.php|empresa\.json)$">
+  Require all denied
+</FilesMatch>

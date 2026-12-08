@@ -6,14 +6,14 @@ import empresa from './empresa.json';
 export const site = {
   name: 'RIVSAN',
   ...empresa,
-  url: 'https://rivsan.es',
+  url: 'https://rivsantac.com',
   get phoneHref() {
     return this.phone.replace(/[^\d+]/g, '');
   },
   get address() {
     return `${this.street} · ${this.postalCode} ${this.city}`;
   },
-  domains: ['rivsan.es', 'rivsan.com'],
+  domains: ['rivsantac.com'],
   partner: { name: 'RE-liON', url: 'https://re-lion.com/' },
 };
 

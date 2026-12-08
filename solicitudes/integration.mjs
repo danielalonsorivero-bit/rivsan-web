@@ -2,16 +2,36 @@
 //   - Con `servidor` (Vercel): función de servidor.
 //   - `npm run dev`: middleware del servidor de desarrollo. Sin RESEND_API_KEY no envía nada,
 //     y en /api/solicitud/vista/?tipo=cliente (o interno) se ven los correos con datos de ejemplo.
+//   - Con SOLICITUDES_PHP=1 (hosting PHP, Raiola): se copia solicitudes/php/ a dist/api/solicitud/
+//     con empresa.json y un config.php con SOLICITUDES_PARA / SOLICITUDES_DE. Envía con mail().
 //   - En cualquier otra compilación (GitHub Pages) no existe y el formulario queda en modo maqueta.
-import { readFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { correoCliente, correoInterno } from './correo.mjs';
 import { configSolicitudes, responderSolicitud } from './enviar.mjs';
 
 export default function solicitudes({ servidor = false } = {}) {
+  const php = !servidor && process.env.SOLICITUDES_PHP === '1';
+  let raiz;
   return {
     name: 'rivsan-solicitudes',
     hooks: {
+      'astro:build:done': async ({ dir, logger }) => {
+        if (!php) return;
+        const destino = new URL('api/solicitud/', dir);
+        await mkdir(destino, { recursive: true });
+        await copyFile(new URL('./php/index.php', import.meta.url), new URL('index.php', destino));
+        await copyFile(new URL('./php/.htaccess', import.meta.url), new URL('.htaccess', destino));
+        await copyFile(new URL('src/data/empresa.json', raiz), new URL('empresa.json', destino));
+        const para = String(process.env.SOLICITUDES_PARA ?? '').trim();
+        const de = String(process.env.SOLICITUDES_DE ?? '').trim();
+        if (!para || !de) logger.warn('SOLICITUDES_PHP=1 sin SOLICITUDES_PARA / SOLICITUDES_DE: el formulario responderá «no configurado»');
+        const lit = (v) => `'${v.replace(/[\\']/g, '\\$&')}'`;
+        await writeFile(new URL('config.php', destino), `<?php\nreturn ['para' => ${lit(para)}, 'de' => ${lit(de)}];\n`);
+        logger.info(`Envío PHP en ${fileURLToPath(destino)}`);
+      },
       'astro:config:setup': ({ command, config, injectRoute, updateConfig, logger }) => {
+        raiz = config.root;
         if (servidor) {
           injectRoute({ pattern: '/api/solicitud', entrypoint: new URL('./endpoint.mjs', import.meta.url), prerender: false });
           return;

@@ -1,0 +1,73 @@
+# Web definitiva en Raiola Networks (https://rivsantac.com).
+# Compila la web estática y la sube por FTPS a la carpeta pública del hosting
+# en cada push a main (también los cambios guardados desde el panel /admin/).
+#
+# Necesita en GitHub → Settings → Secrets and variables → Actions:
+#   Secrets:   FTP_USER, FTP_PASSWORD  (cuenta FTP creada en cPanel solo para desplegar)
+#   Variables: FTP_SERVER (p. ej. com1201.raiolanetworks.es)
+#              FTP_DIR    (carpeta remota; "/" si la cuenta FTP ya apunta a public_html)
+#              SOLICITUDES_PARA  buzón que recibe los avisos del formulario
+#              SOLICITUDES_DE    remitente, un buzón creado en cPanel (p. ej. solicitudes@rivsantac.com)
+# Mientras falten los secretos, el trabajo se salta sin fallar.
+name: Publicar en Raiola
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: raiola
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ vars.FTP_SERVER }}
+      FTP_DIR: ${{ vars.FTP_DIR || '/' }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+    steps:
+      - name: Comprobar configuración
+        id: cfg
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "Faltan FTP_SERVER / FTP_USER / FTP_PASSWORD: no se publica."
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.cfg.outputs.listo == 'si'
+        uses: actions/checkout@v4
+      - if: steps.cfg.outputs.listo == 'si'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.cfg.outputs.listo == 'si'
+        run: npm ci
+      - if: steps.cfg.outputs.listo == 'si'
+        run: npm run build
+        env:
+          SITE_URL: https://rivsantac.com
+          # Formulario: PHP con mail() del hosting (solicitudes/php/)
+          SOLICITUDES_PHP: '1'
+          SOLICITUDES_PARA: ${{ vars.SOLICITUDES_PARA }}
+          SOLICITUDES_DE: ${{ vars.SOLICITUDES_DE }}
+          # Indexación en buscadores: cambiar a 'true' el día del lanzamiento
+          PUBLIC_INDEXABLE: ${{ vars.PUBLIC_INDEXABLE || 'false' }}
+      - if: steps.cfg.outputs.listo == 'si'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Subir por FTPS
+        if: steps.cfg.outputs.listo == 'si'
+        # --delete borra en el servidor lo que ya no existe en dist/, salvo lo que gestiona cPanel
+        run: |
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_SERVER" -e "
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set net:max-retries 3;
+            mirror -R --delete --parallel=4 --verbose=1 \
+              --exclude-glob .well-known/ --exclude-glob cgi-bin/ --exclude-glob .user.ini \
+              dist/ '$FTP_DIR';
+            bye"

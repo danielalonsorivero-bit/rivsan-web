@@ -14,7 +14,7 @@ const base = process.env.BASE_PATH || '/';
 // SITE_URL y BASE_PATH permiten publicar la versión de muestra en GitHub Pages
 // (https://danielalonsorivero-bit.github.io/rivsan-web/). Sin ellas: dominio propio en la raíz.
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://rivsan.es',
+  site: process.env.SITE_URL || 'https://rivsantac.com',
   base,
   trailingSlash: 'always',
   // La página de normativa se retiró: su calculadora vive ahora en /calculadora/.
