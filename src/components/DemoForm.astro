@@ -21,7 +21,7 @@ import photo from '../assets/img/agente-fusil.jpg';
       </p>
       <ul class="direct">
         <li><span>Email</span><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        <li><span>Teléfono</span><a href={`tel:${site.phoneHref}`}>{site.phone}</a></li>
+        {site.phone && <li><span>Teléfono</span><a href={`tel:${site.phoneHref}`}>{site.phone}</a></li>}
       </ul>
     </div>
 

@@ -15,7 +15,7 @@ export const organizationLd = {
   url: site.url,
   logo: `${site.url}/favicon.svg`,
   email: site.email,
-  telephone: site.phone,
+  ...(site.phone ? { telephone: site.phone } : {}),
   address: {
     '@type': 'PostalAddress',
     streetAddress: site.street,

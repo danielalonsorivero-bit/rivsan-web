@@ -118,7 +118,7 @@ ${pasos
 </table>
 </td></tr>
 <tr><td style="padding:32px 36px 12px;">${boton(`${origen}/simulador/`, 'Conoce el simulador')}</td></tr>
-<tr><td style="padding:16px 36px 36px;font:400 14px/1.6 ${CUERPO};color:${C.suave};">¿Algo urgente? Escríbenos a <a href="mailto:${esc(empresa.email)}" style="color:${C.amarillo};text-decoration:none;">${esc(empresa.email)}</a> o llama al <a href="tel:${esc(empresa.phone.replace(/[^\d+]/g, ''))}" style="color:${C.amarillo};text-decoration:none;">${esc(empresa.phone)}</a>.</td></tr>`;
+<tr><td style="padding:16px 36px 36px;font:400 14px/1.6 ${CUERPO};color:${C.suave};">¿Algo urgente? Escríbenos a <a href="mailto:${esc(empresa.email)}" style="color:${C.amarillo};text-decoration:none;">${esc(empresa.email)}</a>${empresa.phone ? ` o llama al <a href="tel:${esc(empresa.phone.replace(/[^\d+]/g, ''))}" style="color:${C.amarillo};text-decoration:none;">${esc(empresa.phone)}</a>` : ''}.</td></tr>`;
   const pie = `${esc(empresa.legalName)} · ${esc(empresa.street)} · ${esc(empresa.postalCode)} ${esc(empresa.city)}<br>
 Recibes este correo porque has enviado una solicitud en nuestra web. Usamos tus datos solo para atenderla.
 <a href="${esc(origen)}/legal/privacidad/" style="color:#9a9a92;">Política de privacidad</a>`;
@@ -138,7 +138,7 @@ Recibes este correo porque has enviado una solicitud en nuestra web. Usamos tus 
       '',
       ...filas(d).map(([k, v]) => `${k}: ${v}`),
       '',
-      `${empresa.email} · ${empresa.phone}`,
+      [empresa.email, empresa.phone].filter(Boolean).join(' · '),
       `${empresa.legalName}`,
     ].join('\n'),
   };

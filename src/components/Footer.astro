@@ -53,7 +53,7 @@ const loose = [...nav.filter((i) => !i.children), ...footerExtra];
       <h2 class="footer-title">Contacto</h2>
       <ul>
         <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        <li><a href={`tel:${site.phoneHref}`}>{site.phone}</a></li>
+        {site.phone && <li><a href={`tel:${site.phoneHref}`}>{site.phone}</a></li>}
         <li class="muted">{site.address}</li>
       </ul>
       <a href="/#contacto" class="btn btn-primary footer-cta">Solicitar demo</a>

@@ -1,5 +1,5 @@
 ---
-titulo: Primeros auxilios tácticos · Nivel I
+titulo: Control de sangrado
 categoria: auxilios
 resumen: Atención sanitaria inmediata en intervenciones con amenaza activa. Control de hemorragias, vía aérea y evacuación del herido en entorno hostil.
 imagen: ../../assets/img/curso-hemorragias-aula.jpg

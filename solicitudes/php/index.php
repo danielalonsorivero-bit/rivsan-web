@@ -169,6 +169,7 @@ function correoCliente(array $d, array $empresa, string $origen, string $ref): a
     $email = esc($empresa['email'] ?? '');
     $tel = esc($empresa['phone'] ?? '');
     $telHref = esc(preg_replace('/[^\d+]/', '', (string) ($empresa['phone'] ?? '')));
+    $llama = $tel !== '' ? " o llama al <a href=\"tel:{$telHref}\" style=\"color:{$C['amarillo']};text-decoration:none;\">{$tel}</a>" : '';
     $contenido = "
 <tr><td style=\"padding:36px 36px 8px;\">
 " . eyebrow("Solicitud recibida · {$ref}") . "
@@ -187,14 +188,14 @@ function correoCliente(array $d, array $empresa, string $origen, string $ref): a
 </table>
 </td></tr>
 <tr><td style=\"padding:32px 36px 12px;\">" . boton("{$origen}/simulador/", 'Conoce el simulador') . "</td></tr>
-<tr><td style=\"padding:16px 36px 36px;font:400 14px/1.6 {$B};color:{$C['suave']};\">¿Algo urgente? Escríbenos a <a href=\"mailto:{$email}\" style=\"color:{$C['amarillo']};text-decoration:none;\">{$email}</a> o llama al <a href=\"tel:{$telHref}\" style=\"color:{$C['amarillo']};text-decoration:none;\">{$tel}</a>.</td></tr>";
+<tr><td style=\"padding:16px 36px 36px;font:400 14px/1.6 {$B};color:{$C['suave']};\">¿Algo urgente? Escríbenos a <a href=\"mailto:{$email}\" style=\"color:{$C['amarillo']};text-decoration:none;\">{$email}</a>{$llama}.</td></tr>";
     $pie = esc($empresa['legalName'] ?? '') . ' · ' . esc($empresa['street'] ?? '') . ' · ' . esc($empresa['postalCode'] ?? '') . ' ' . esc($empresa['city'] ?? '') . "<br>
 Recibes este correo porque has enviado una solicitud en nuestra web. Usamos tus datos solo para atenderla.
 <a href=\"" . esc($origen) . "/legal/privacidad/\" style=\"color:#9a9a92;\">Política de privacidad</a>";
     $texto = array_merge(
         ["Hola, {$nombre}:", '', "Hemos recibido tu solicitud ({$ref}). Te contactaremos en menos de 48 horas laborables.", ''],
         array_map(fn($f) => "{$f[0]}: {$f[1]}", filas($d)),
-        ['', ($empresa['email'] ?? '') . ' · ' . ($empresa['phone'] ?? ''), (string) ($empresa['legalName'] ?? '')],
+        ['', implode(' · ', array_filter([(string) ($empresa['email'] ?? ''), (string) ($empresa['phone'] ?? '')])), (string) ($empresa['legalName'] ?? '')],
     );
     return [
         'asunto' => 'Hemos recibido tu solicitud · RIVSAN',

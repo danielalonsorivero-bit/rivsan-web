@@ -19,7 +19,12 @@ export default defineConfig({
   trailingSlash: 'always',
   // La página de normativa se retiró: su calculadora vive ahora en /calculadora/.
   // Astro no antepone `base` al destino de las redirecciones estáticas.
-  redirects: { '/normativa/': `${base.replace(/\/?$/, '/')}calculadora/` },
+  // Los cursos de primeros auxilios dejaron de llamarse «Nivel I / II» (petición de los médicos).
+  redirects: {
+    '/normativa/': `${base.replace(/\/?$/, '/')}calculadora/`,
+    '/formacion/primeros-auxilios-tacticos-nivel-1/': `${base.replace(/\/?$/, '/')}formacion/control-de-sangrado/`,
+    '/formacion/primeros-auxilios-tacticos-nivel-2/': `${base.replace(/\/?$/, '/')}formacion/primeros-auxilios-tacticos/`,
+  },
   adapter: servidor ? vercel() : undefined,
   // admin(): panel en /admin/ con `npm run dev` o en Vercel; demo pública en /panel-demo/ (ambos fuera del sitemap)
   integrations: [

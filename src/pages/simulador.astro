@@ -1,10 +1,10 @@
 ---
 import { Image } from 'astro:assets';
-import AarDemo from '../components/AarDemo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DemoForm from '../components/DemoForm.astro';
 
 import heroImg from '../assets/img/operator-kit.jpg';
+import aarPantalla from '../assets/img/aar-pantalla.jpg';
 import operador from '../assets/img/operador-anotado.jpg';
 // Armas: vídeo de presentación de cada clase y un fotograma con el producto entero (se ve mientras
 // carga y con «reducir movimiento»)
@@ -337,7 +337,12 @@ const modules = [
         <h2 class="h-lg">Cada intervención, <span class="accent">revisada en 3D</span></h2>
       </div>
       <div class="aar-demo reveal">
-        <AarDemo />
+        <Image
+          src={aarPantalla}
+          alt="Agente de policía junto a una pantalla con la reconstrucción 3D de un ejercicio"
+          widths={[480, 960, 1440]}
+          sizes="(max-width: 1000px) 100vw, 960px"
+        />
       </div>
       <div class="aar-text reveal">
         <h3 class="h-md">After-Action Review</h3>
@@ -558,6 +563,13 @@ const modules = [
   .aar-demo {
     max-width: 960px;
     margin: 0 auto 56px;
+  }
+
+  .aar-demo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
   }
 
   .deploy-grid {

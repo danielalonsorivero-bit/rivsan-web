@@ -1,5 +1,5 @@
 ---
-titulo: Primeros auxilios tácticos · Nivel II
+titulo: Primeros auxilios tácticos
 categoria: auxilios
 resumen: Profundiza en la atención a múltiples víctimas, el triaje y la coordinación con los servicios sanitarios en incidentes complejos.
 imagen: ../../assets/img/curso-hemorragias-noche.jpg
@@ -8,7 +8,7 @@ duracion: 16 h (2 jornadas)
 asistentes: 16
 modalidad: Presencial
 acreditacion: Diploma de aprovechamiento RIVSAN · Ibero First Responders
-dirigidoA: Agentes que han superado el Nivel I o acrediten formación equivalente
+dirigidoA: Agentes que han superado el curso de control de sangrado o acrediten formación equivalente
 fechas:
   - inicio: 2027-02-04
     fin: 2027-02-05
