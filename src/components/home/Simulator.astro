@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import AarDemo from '../AarDemo.astro';
 import kit from '../../assets/img/kit-armas.jpg';
 import team from '../../assets/img/equipo-4.jpg';
 import aar from '../../assets/img/aar-pantalla.jpg';
@@ -51,22 +50,7 @@ const features = [
       </div>
     </div>
 
-    <!-- La demo del After-Action Review abre la sección: es lo que más se parece a usar el sistema -->
-    <div class="try">
-      <div class="try-text reveal">
-        <p class="eyebrow">Pruébalo</p>
-        <h3 class="h-md">Tu instructor puede evaluar en tiempo real tu intervención y corregirla</h3>
-        <p class="muted">
-          Cada ejercicio queda registrado para mejorar la formación de los agentes. Dale al play o arrastra la línea de
-          tiempo.
-        </p>
-      </div>
-      <div class="reveal">
-        <AarDemo />
-      </div>
-    </div>
-
-    <!-- Las tres capacidades, en una franja compacta bajo la demo -->
+    <!-- Las tres capacidades, en una franja compacta bajo la cabecera -->
     <ul class="features">
       {
         features.map((f) => (
@@ -99,21 +83,9 @@ const features = [
     margin-bottom: 1rem;
   }
 
-  .try {
-    display: grid;
-    grid-template-columns: 1fr 2.3fr;
-    gap: clamp(32px, 5vw, 64px);
-    align-items: center;
-  }
-
-  .try h3 {
-    font-size: clamp(2rem, 3.4vw, 2.75rem);
-    margin-bottom: 1rem;
-  }
-
   .features {
     list-style: none;
-    margin: clamp(56px, 7vw, 96px) 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -171,7 +143,6 @@ const features = [
   }
 
   @media (max-width: 960px) {
-    .try,
     .head,
     .features {
       grid-template-columns: 1fr;
