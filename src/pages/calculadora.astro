@@ -79,7 +79,7 @@ const fields = [
               <span class="kpi-value" data-out="actual">—</span>
             </div>
             <div class="kpi kpi--accent">
-              <span class="kpi-label">Ahorro potencial al año</span>
+              <span class="kpi-label">Gasto que dejas de tener al año</span>
               <span class="kpi-value" data-out="ahorro">—</span>
             </div>
             <div class="kpi">
@@ -123,13 +123,19 @@ const fields = [
               <tr><th scope="row">Dietas y desplazamientos</th><td data-out="dietas-a"></td><td data-out="dietas-s"></td></tr>
               <tr><th scope="row">Cartuchos disparados</th><td data-out="cartuchos-a"></td><td data-out="cartuchos-s"></td></tr>
               <tr><th scope="row">Horas fuera de servicio</th><td data-out="horas-a"></td><td data-out="horas-s"></td></tr>
+              <tr class="row-equipo"><th scope="row">Equipo RIVSAN</th><td>—</td><td>desde 2.500 €<a href="#nota-equipo" class="ref" aria-label="Ver nota sobre el precio del equipo">*</a></td></tr>
             </tbody>
           </table>
 
           <p class="note">
             Estimación orientativa con tus datos. Con el simulador se entrena en la propia jefatura, sin munición ni
             desplazamientos ni alquiler de galería, y solo se cuentan las horas de uso del simulador.
-            No incluye el coste del servicio RIVSAN, que se presupuesta a medida.
+          </p>
+          <p class="note" id="nota-equipo">
+            * Precio de referencia de una <strong>jornada formativa</strong> de 8 horas, con equipo e instructores RIVSAN.
+            El coste final depende de la modalidad (jornada, renting anual o compra), del tipo de arma y del número de
+            agentes. Con <strong>renting anual o compra</strong> tienes el simulador todo el año en tu jefatura.
+            <a href="/contratar/">Ver modalidades →</a>
           </p>
 
           <button type="button" class="btn btn-primary" data-send-calc>
@@ -188,6 +194,8 @@ const fields = [
 
   let last = { actual: 0, sim: 0, ahorro: 0, horas: 0, agentes: 0 };
 
+  const JORNADA = 2500; // precio de referencia de una jornada formativa de 8 h
+
   const calc = () => {
     const agentes = val('agentes');
     const sesiones = val('sesiones');
@@ -226,7 +234,7 @@ const fields = [
     out('ahorro').forEach((e) => (e.textContent = eur.format(ahorro)));
     out('horas').forEach((e) => (e.textContent = `${num.format(horasRec)} h`));
     out('actual-short').forEach((e) => (e.textContent = eurShort(actual)));
-    out('sim-short').forEach((e) => (e.textContent = eurShort(sim)));
+    out('sim-short').forEach((e) => (e.textContent = `desde ${eurShort(JORNADA)}*`));
 
     for (const k of ['galeria', 'municion', 'dietas'] as const) {
       out(`${k}-a`).forEach((e) => (e.textContent = eur.format(a[k])));
@@ -241,9 +249,9 @@ const fields = [
     const barA = root.querySelector<HTMLElement>('[data-bar="actual"]')!;
     const barS = root.querySelector<HTMLElement>('[data-bar="sim"]')!;
     barA.style.width = `${(actual / max) * 100}%`;
-    barS.style.width = `${(sim / max) * 100}%`;
+    barS.style.width = `${Math.min(JORNADA / max, 1) * 100}%`;
     barA.title = `Modelo actual: ${eur.format(actual)}`;
-    barS.title = `Con simulador: ${eur.format(sim)}`;
+    barS.title = `Con simulador: desde ${eur.format(JORNADA)} por jornada formativa`;
 
     last = { actual, sim, ahorro, horas: horasRec, agentes };
   };
@@ -262,7 +270,7 @@ const fields = [
     if (mensaje) {
       mensaje.value =
         `Cálculo de la web: coste actual ${eur.format(last.actual)}/año; ` +
-        `con simulador, ahorro potencial de ${eur.format(last.ahorro)}/año ` +
+        `con simulador, gasto que dejaríamos de tener de ${eur.format(last.ahorro)}/año ` +
         `y ${num.format(last.horas)} horas de servicio recuperadas. Me gustaría un estudio personalizado.`;
     }
     contacto?.scrollIntoView({ behavior: 'smooth' });
@@ -444,7 +452,7 @@ const fields = [
 
   .bar-row {
     display: grid;
-    grid-template-columns: 110px 1fr 64px;
+    grid-template-columns: 110px 1fr 7.5rem;
     gap: 12px;
     align-items: center;
   }
@@ -475,6 +483,7 @@ const fields = [
   }
 
   .bar-value {
+    white-space: nowrap;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     text-align: right;
@@ -518,6 +527,21 @@ const fields = [
     margin: 0;
     font-size: 0.85rem;
     color: var(--text-dim);
+  }
+
+  .note strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .note a,
+  .breakdown .ref {
+    color: var(--yellow);
+  }
+
+  .breakdown .ref {
+    text-decoration: none;
+    margin-left: 1px;
   }
 
   .calc-results .btn {
@@ -578,7 +602,7 @@ const fields = [
     }
 
     .bar-row {
-      grid-template-columns: 1fr 64px;
+      grid-template-columns: 1fr 7.5rem;
     }
 
     .bar-name {
