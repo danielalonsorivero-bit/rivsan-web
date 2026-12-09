@@ -70,15 +70,6 @@ const fields = [
               </label>
             ))
           }
-
-          <label class="field field--range">
-            <span class="field-label">
-              Entrenamiento que pasa al simulador
-              <output name="pctOut" for="pct">50 %</output>
-            </span>
-            <input type="range" name="pct" id="pct" min="0" max="100" step="5" value="50" />
-            <span class="range-scale" aria-hidden="true"><span>0 %</span><span>100 %</span></span>
-          </label>
         </form>
 
         <div class="calc-results" aria-live="polite">
@@ -137,8 +128,7 @@ const fields = [
 
           <p class="note">
             Estimación orientativa con tus datos. Con el simulador se entrena en la propia jefatura, sin munición ni
-            desplazamientos, y solo se cuentan las horas de uso del simulador. El alquiler de la galería se reduce en el
-            porcentaje de entrenamiento que pasa al simulador.
+            desplazamientos ni alquiler de galería, y solo se cuentan las horas de uso del simulador.
             No incluye el coste del servicio RIVSAN, que se presupuesta a medida.
           </p>
 
@@ -196,7 +186,7 @@ const fields = [
     return Number.isFinite(n) && n >= 0 ? n : 0;
   };
 
-  let last = { actual: 0, sim: 0, ahorro: 0, horas: 0, agentes: 0, pct: 0 };
+  let last = { actual: 0, sim: 0, ahorro: 0, horas: 0, agentes: 0 };
 
   const calc = () => {
     const agentes = val('agentes');
@@ -207,7 +197,6 @@ const fields = [
     const dietas = val('dietas');
     const horas = val('horas');
     const horasSim = val('horasSim');
-    const pct = val('pct') / 100;
 
     const s = agentes * sesiones; // sesiones-agente al año
     const a = {
@@ -217,11 +206,10 @@ const fields = [
       cartuchos: s * cartuchos,
       horas: s * horas,
     };
-    const keep = 1 - pct;
-    // Con simulador: se entrena en la propia jefatura, sin munición, sin cartuchos y sin desplazamientos.
+    // Con simulador: se entrena en la propia jefatura, sin galería, munición, cartuchos ni desplazamientos.
     // Las horas fuera de servicio son solo las de uso del simulador por agente.
     const m = {
-      galeria: a.galeria * keep,
+      galeria: 0,
       municion: 0,
       dietas: 0,
       cartuchos: 0,
@@ -233,7 +221,6 @@ const fields = [
     const ahorro = actual - sim;
     const horasRec = Math.max(0, a.horas - m.horas);
 
-    (form.elements.namedItem('pctOut') as HTMLOutputElement).value = `${Math.round(pct * 100)} %`;
 
     out('actual').forEach((e) => (e.textContent = eur.format(actual)));
     out('ahorro').forEach((e) => (e.textContent = eur.format(ahorro)));
@@ -258,7 +245,7 @@ const fields = [
     barA.title = `Modelo actual: ${eur.format(actual)}`;
     barS.title = `Con simulador: ${eur.format(sim)}`;
 
-    last = { actual, sim, ahorro, horas: horasRec, agentes, pct };
+    last = { actual, sim, ahorro, horas: horasRec, agentes };
   };
 
   form.addEventListener('input', calc);
@@ -275,7 +262,7 @@ const fields = [
     if (mensaje) {
       mensaje.value =
         `Cálculo de la web: coste actual ${eur.format(last.actual)}/año; ` +
-        `trasladando un ${Math.round(last.pct * 100)} % al simulador, ahorro potencial de ${eur.format(last.ahorro)}/año ` +
+        `con simulador, ahorro potencial de ${eur.format(last.ahorro)}/año ` +
         `y ${num.format(last.horas)} horas de servicio recuperadas. Me gustaría un estudio personalizado.`;
     }
     contacto?.scrollIntoView({ behavior: 'smooth' });
@@ -395,31 +382,6 @@ const fields = [
     padding-right: 0.9em;
     font-family: var(--font-label);
     font-size: 0.9rem;
-    color: var(--text-dim);
-  }
-
-  .field--range {
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-  }
-
-  .field--range output {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    line-height: 1;
-    color: var(--yellow);
-  }
-
-  input[type='range'] {
-    width: 100%;
-    accent-color: var(--yellow);
-    height: 28px;
-  }
-
-  .range-scale {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.8rem;
     color: var(--text-dim);
   }
 
