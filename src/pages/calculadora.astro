@@ -13,6 +13,7 @@ const fields = [
   { id: 'galeria', label: 'Alquiler de galería externa al año', unit: '€', value: 18000, min: 0, max: 200000, step: 500 },
   { id: 'dietas', label: 'Dietas y desplazamiento por agente y sesión', unit: '€', value: 25, min: 0, max: 500, step: 5 },
   { id: 'horas', label: 'Horas fuera de servicio por agente y sesión', unit: 'h', value: 4, min: 0, max: 24, step: 0.5 },
+  { id: 'horasSim', label: 'Horas de simulador por agente y sesión', unit: 'h', value: 1, min: 0, max: 24, step: 0.5 },
 ];
 ---
 
@@ -135,8 +136,9 @@ const fields = [
           </table>
 
           <p class="note">
-            Estimación orientativa con tus datos. Supone que la parte trasladada al simulador se realiza en la propia
-            jefatura, sin munición ni desplazamientos, y que el alquiler de la galería se reduce en la misma proporción.
+            Estimación orientativa con tus datos. Con el simulador se entrena en la propia jefatura, sin munición ni
+            desplazamientos, y solo se cuentan las horas de uso del simulador. El alquiler de la galería se reduce en el
+            porcentaje de entrenamiento que pasa al simulador.
             No incluye el coste del servicio RIVSAN, que se presupuesta a medida.
           </p>
 
@@ -204,6 +206,7 @@ const fields = [
     const galeria = val('galeria');
     const dietas = val('dietas');
     const horas = val('horas');
+    const horasSim = val('horasSim');
     const pct = val('pct') / 100;
 
     const s = agentes * sesiones; // sesiones-agente al año
@@ -215,18 +218,20 @@ const fields = [
       horas: s * horas,
     };
     const keep = 1 - pct;
+    // Con simulador: se entrena en la propia jefatura, sin munición, sin cartuchos y sin desplazamientos.
+    // Las horas fuera de servicio son solo las de uso del simulador por agente.
     const m = {
       galeria: a.galeria * keep,
-      municion: a.municion * keep,
-      dietas: a.dietas * keep,
-      cartuchos: a.cartuchos * keep,
-      horas: a.horas * keep,
+      municion: 0,
+      dietas: 0,
+      cartuchos: 0,
+      horas: s * horasSim,
     };
 
     const actual = a.galeria + a.municion + a.dietas;
     const sim = m.galeria + m.municion + m.dietas;
     const ahorro = actual - sim;
-    const horasRec = a.horas - m.horas;
+    const horasRec = Math.max(0, a.horas - m.horas);
 
     (form.elements.namedItem('pctOut') as HTMLOutputElement).value = `${Math.round(pct * 100)} %`;
 
