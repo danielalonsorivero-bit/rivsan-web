@@ -8,7 +8,6 @@ import { cita } from '../../data/contenido/home.json'; // editable desde el pane
 <section class="quote-band" aria-label="Nuestra filosofía">
   <Image src={photo} alt="" class="bg" widths={[800, 1400, 2200]} sizes="100vw" />
   <div class="container inner">
-    <p class="quote-readout readout" aria-hidden="true"><span><i class="rec"></i> REC · ESCENARIO 07 · INTENTO <b>100</b></span></p>
     <blockquote class="reveal">
       {cita.antes} {cita.destacado && <span>{cita.destacado}</span>} {cita.despues}
     </blockquote>
@@ -44,10 +43,6 @@ import { cita } from '../../data/contenido/home.json'; // editable desde el pane
     background:
       linear-gradient(90deg, rgba(11, 11, 11, 0.9) 0%, rgba(11, 11, 11, 0.4) 70%),
       repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 4px);
-  }
-
-  .quote-readout {
-    margin-bottom: 24px;
   }
 
   blockquote {
