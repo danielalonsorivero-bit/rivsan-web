@@ -22,10 +22,6 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
       <p class="eyebrow">Información legal</p>
       <h1 class="h-lg">{title}</h1>
       <p class="updated">Última actualización: {updated}</p>
-      <!-- Quitar este aviso cuando un profesional haya revisado los textos y los datos sean reales -->
-      <p class="draft">
-        Borrador con datos ficticios. Debe revisarlo un profesional antes de publicar la web.
-      </p>
     </div>
   </section>
 
@@ -66,19 +62,6 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
     color: var(--text-dim);
     font-size: 0.95rem;
     margin: 0 0 20px;
-  }
-
-  .draft {
-    display: inline-block;
-    margin: 0;
-    font-family: var(--font-label);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    padding: 6px 12px;
-    border: 1px dashed var(--yellow);
-    color: var(--yellow);
   }
 
   .layout {
