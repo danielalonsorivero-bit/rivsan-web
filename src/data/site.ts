@@ -2,7 +2,7 @@ import empresa from './empresa.json';
 
 // Datos generales de la empresa. Los editables (contacto, datos fiscales…) están en
 // empresa.json y se cambian desde el panel /admin/ (npm run dev).
-// OJO: el registro mercantil es ficticio hasta tener el definitivo.
+// El registro mercantil no se muestra mientras esté vacío (pendiente de los datos definitivos).
 export const site = {
   name: 'RIVSAN',
   ...empresa,

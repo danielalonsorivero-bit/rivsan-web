@@ -22,8 +22,14 @@ import { site } from '../../data/site';
     <dd>{site.cif}</dd>
     <dt>Domicilio</dt>
     <dd>{site.address}</dd>
-    <dt>Registro</dt>
-    <dd>{site.registry}</dd>
+    {
+      site.registry && (
+        <>
+          <dt>Registro</dt>
+          <dd>{site.registry}</dd>
+        </>
+      )
+    }
     <dt>Email</dt>
     <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
     {
